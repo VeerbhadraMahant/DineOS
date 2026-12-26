@@ -22,6 +22,8 @@ Expiry date is inclusive until the end of the restaurant's local calendar day. E
 
 For each new aggregate stock movement, `stock_batch_allocations` records signed per-batch changes that must sum to that movement's signed aggregate quantity. The batch balance is checked against the ingredient aggregate balance by deferred constraints at commit. Stock movements and both allocations are committed or rolled back together; inventory and purchase-order row locks serialize concurrent changes.
 
+Migration `00027_stock_movement_sign_checks.sql` adds a database check on new movements: restocks and cancellation restores must be positive, wastage and order deductions must be negative, and neither the change nor the resulting balance may be `NaN` or leave a negative balance. Movements recorded before that migration are not rechecked.
+
 Purchase receipts retain their existing `(purchase_order_id, request_id)` idempotency guarantee. A retry with the same payload returns the original receipt without creating another batch; replaying the request ID with changed quantities or lot metadata fails with conflict.
 
 Managers can reclassify verified legacy stock using a known received date/time, optional expiry date, lot reference, quantity and unit cost. The transfer creates two signed batch allocations around a zero-net aggregate adjustment, records an audit log, and is idempotent by `(restaurant_id, request_id)`. It does not alter on-hand quantity.

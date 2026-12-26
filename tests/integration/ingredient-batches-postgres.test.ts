@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { Client } from 'pg';
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
-import { setupSchema, seed, type Fixtures } from '../sql/setup';
+import { setupSchema, seed, type Db, type Fixtures } from '../sql/setup';
+import { adjust, createOrderUsing, deduct, ledger, setupInventorySchema } from '../sql/inventory';
 import {
   assertDisposablePinTestDatabaseUrl, assertPinTestResetAllowed,
 } from './pin-test-database-guard';
@@ -18,6 +18,10 @@ async function connect(uri:string){
   await client.connect();
   return client;
 }
+const asDb=(client:Client):Db=>({
+  query:(sql,params)=>client.query(sql,params),
+  exec:(sql)=>client.query(sql),
+});
 async function dbPid(client:Client):Promise<number>{
   const {rows}=await client.query<{pid:number}>('SELECT pg_backend_pid() AS pid');
   return rows[0].pid;
@@ -68,17 +72,9 @@ describe.skipIf(!sourceUrl)('inventory batch transaction races on real PostgreSQ
     await admin.query(`CREATE DATABASE ${databaseName}`);
     const testUrl=new URL(target.connectionString);testUrl.pathname='/'+databaseName;
     [first,second,observer]=await Promise.all([0,1,2].map(()=>connect(testUrl.href)));
-    await setupSchema({
-      query:(sql,params)=>observer.query(sql,params),
-      exec:(sql)=>observer.query(sql),
-    });
-    await observer.query(await readFile('supabase/migrations/00009_supplier_purchase_orders.sql','utf8'));
-    await observer.query(await readFile('supabase/migrations/00015_inventory_wastage_reporting.sql','utf8'));
-    await observer.query(await readFile('supabase/migrations/00025_ingredient_batch_expiry.sql','utf8'));
-    fx=await seed({
-      query:(sql,params)=>observer.query(sql,params),
-      exec:(sql)=>observer.query(sql),
-    });
+    await setupSchema(asDb(observer));
+    await setupInventorySchema(asDb(observer));
+    fx=await seed(asDb(observer));
   },60000);
   afterAll(async()=>{
     await Promise.all([first,second,observer].filter(Boolean).map(c=>c.end()));
@@ -148,5 +144,30 @@ describe.skipIf(!sourceUrl)('inventory batch transaction races on real PostgreSQ
     const {rows:balances}=await observer.query<{current_quantity:string}>(
       'SELECT current_quantity FROM inventory WHERE ingredient_id=$1',[ingredientId]);
     expect(Number(balances[0].current_quantity)).toBe(5);
+  });
+  it.each([
+    ['two order deductions',async(client:Client,orderId:string)=>deduct(asDb(client),fx,orderId)],
+    ['a manual adjustment and an order deduction',async(client:Client,_orderId:string,ingredientId:string)=>
+      adjust(asDb(client),fx,ingredientId,'ADJUSTMENT',-2)],
+  ])('serializes %s so stock is never deducted twice',async(_name,firstChange)=>{
+    const ingredientId=await createIngredient(3);
+    const orders=await Promise.all([
+      createOrderUsing(asDb(observer),fx,ingredientId,2),createOrderUsing(asDb(observer),fx,ingredientId,2)]);
+    const holderPid=await dbPid(first),waiterPid=await dbPid(second);
+    await first.query('BEGIN');
+    await firstChange(first,orders[0].orderId,ingredientId);
+    let settled=false;
+    const pending=deduct(asDb(second),fx,orders[1].orderId).finally(()=>{settled=true;});
+    pending.catch(()=>undefined);
+    try{
+      await waitForLock(holderPid,waiterPid,()=>settled);
+      await first.query('COMMIT');
+      await expect(pending).rejects.toThrow('RESTRO_ERR:409:');
+    }finally{
+      await first.query('ROLLBACK').catch(()=>undefined);
+    }
+    const {balance,movements}=await ledger(asDb(observer),ingredientId);
+    expect(balance).toBe(1);
+    expect(movements.map(({delta,after})=>({delta,after}))).toEqual([{delta:3,after:3},{delta:-2,after:1}]);
   });
 });
