@@ -27,7 +27,7 @@ export function Button({
       'border border-[#171717]/15 bg-white text-[#171717] hover:bg-[#f4f4f5] disabled:opacity-50',
     ghost: 'text-[#525252] hover:bg-[#f4f4f5] hover:text-[#171717] disabled:opacity-50',
     danger: 'bg-[#dc2626] text-white hover:bg-[#b91c1c] disabled:bg-[#dc2626]/50',
-    success: 'bg-[#16a34a] text-white hover:bg-[#15803d] disabled:bg-[#16a34a]/50',
+    success: 'bg-[#15803d] text-white hover:bg-[#166534] disabled:bg-[#15803d]/50',
   }[variant];
 
   const sizes = {

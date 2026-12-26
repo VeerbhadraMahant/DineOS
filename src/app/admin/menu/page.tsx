@@ -386,6 +386,7 @@ export default function AdminMenuPage() {
                       size="sm"
                       variant="ghost"
                       className="ml-auto"
+                      aria-label={`Archive ${item.name}`}
                       onClick={() => void handleArchive(item)}
                     >
                       <Archive className="h-3.5 w-3.5 text-[#dc2626]" strokeWidth={1.75} />

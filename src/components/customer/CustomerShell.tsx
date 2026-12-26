@@ -219,7 +219,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
                 className="min-h-10 sm:min-h-8"
               >
                 <BellRing className="h-3.5 w-3.5 text-[#c2410c]" strokeWidth={1.75} />
-                <span className="hidden sm:inline">
+                <span className="sr-only sm:not-sr-only">
                   {waiterReq
                     ? waiterReq.status === 'ACKNOWLEDGED'
                       ? t('common.waiterComing')

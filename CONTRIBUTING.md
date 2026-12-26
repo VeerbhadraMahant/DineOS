@@ -91,7 +91,9 @@ npm test
 npm run build
 ```
 
-All four checks are also run by the GitHub Actions workflow for pull requests targeting `main`.
+For a UI change, also run the accessibility checks. See [Accessibility testing](docs/ACCESSIBILITY_TESTING.md).
+
+All of these checks are also run by the GitHub Actions workflow for pull requests targeting `main`.
 
 If a check fails, include the failure and the reason in your pull request description. Do not hide or disable a failing check to get a change merged.
 

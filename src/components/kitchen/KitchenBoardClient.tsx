@@ -632,7 +632,7 @@ export function KitchenBoardClient({
                         type="button"
                         disabled={busyId === ticket.id}
                         onClick={() => handleTransition(ticket, 'ACCEPTED')}
-                        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-500 disabled:opacity-50"
+                        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-50"
                       >
                         <Check className="h-4 w-4" strokeWidth={2} />
                         Accept Order
@@ -656,7 +656,7 @@ export function KitchenBoardClient({
                         type="button"
                         disabled={busyId === ticket.id}
                         onClick={() => handleTransition(ticket, 'READY')}
-                        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
                       >
                         <Check className="h-4 w-4" strokeWidth={2} />
                         Mark Ready for Pickup

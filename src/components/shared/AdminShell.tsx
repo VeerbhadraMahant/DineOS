@@ -137,7 +137,7 @@ export function AdminShell({
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
-              aria-label={`Notifications (${unreadCount} unread)`}
+              aria-label={`Notifications, ${unreadCount} unread`}
               onClick={() => setNotifOpen((o) => !o)}
               className="relative rounded-md p-1.5 text-[#525252] hover:bg-[#f4f4f5]"
             >
