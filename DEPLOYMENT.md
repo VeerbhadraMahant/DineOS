@@ -38,6 +38,7 @@ Set the following in Vercel Project Settings → Environment Variables:
 - `ENCRYPTION_KEY` (64-char hex AES-256-GCM key; required in production)
 - `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_FROM`
+- `CRON_SECRET` — server-only secret for the analytics report worker.
 - Optional multi-instance rate limiting: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`
 
 ## 4. Razorpay Webhook Setup
@@ -78,3 +79,19 @@ provides unique, increasing migration versions; it does not imply that one
 feature depends on another. Apply each migration once through the normal
 Supabase migration workflow. Do not rename or replay migrations already
 recorded as applied.
+
+## Recurring Analytics Email Reports
+
+1. Ensure all preceding migrations have been applied in numeric order, then apply `supabase/migrations/00026_recurring_analytics_reports.sql`.
+2. Configure `CRON_SECRET` in the deployment environment. Use a unique random value and keep it server-only.
+3. Configure an external scheduler (for example, Vercel Cron or a trusted uptime scheduler) to send an authenticated **GET** request every five minutes to:
+   `https://your-domain.com/api/cron/analytics-reports`
+   with the header `Authorization: Bearer <CRON_SECRET>`.
+4. The worker processes due schedules in small batches. A unique schedule/occurrence key prevents concurrent duplicate deliveries; definite pre-send failures are retried up to three attempts. SMTP and recipient details are never returned by the worker.
+5. Schedules use the restaurant timezone and only active non-customer memberships whose Supabase Auth email is verified.
+
+The endpoint does not create a scheduler by itself. Recurring delivery starts only after the external scheduler is configured and the migration, SMTP settings, and `CRON_SECRET` are deployed.
+
+### Analytics report delivery recovery
+
+Only definite pre-send failures are retried, up to three attempts. An SMTP error with uncertain acceptance, or a worker that remains PROCESSING for more than 15 minutes, is recorded as UNKNOWN and is not automatically resent. Inspect provider delivery logs and the occurrence record before any manual recovery. Do not reset UNKNOWN to FAILED without confirming that the provider did not accept the message. SMTP cannot guarantee exactly-once delivery. Subsequent scheduled occurrences continue normally. Apply the 00026 migration before enabling the worker; environments that already applied an earlier draft of 00015 must update the delivery status check constraint to allow UNKNOWN.

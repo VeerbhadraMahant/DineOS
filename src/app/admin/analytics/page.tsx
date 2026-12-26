@@ -125,6 +125,9 @@ export default function AdminAnalyticsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-medium text-[#171717]">Analytics &amp; revenue</h1>
+          <a href="/admin/analytics/reports" className="rounded-lg border border-[#171717]/10 bg-white px-3 py-1.5 text-xs font-medium text-[#171717]">
+            Schedule email reports
+          </a>
           <p className="text-sm text-[#525252]">
             Computed strictly from verified online payments and confirmed cash collections
           </p>
