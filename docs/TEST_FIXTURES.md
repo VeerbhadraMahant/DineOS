@@ -49,9 +49,11 @@ const theirOrder = buildOrder({ status: 'READY' }, 2);
 const second = buildMenuItem({ id: fixtureId('menuItem', 1, 2), name: 'Second Dish' });
 ```
 
+Some other columns must be unique too. If the test inserts the second record into a database, also set `table_number` and `qr_token` for a table, `order_number` for an order, or `idempotency_key` and `razorpay_order_id` for a payment.
+
 ## Adding or changing a factory
 
-- Use invented values only: `example.test` emails and ids that start with `test`. Never copy real customer data, keys or credentials.
+- Use invented values only: `example.test` emails, `fixtureId` for ids, and `test` in tokens and keys. Never copy real customer data, keys or credentials.
 - Create nested objects inside the function, so that tests cannot change each other's data.
 - When a row type gains a required column, TypeScript reports the factory that needs it. `tests/unit/fixtures.test.ts` also inserts every default row into the core schema.
 
