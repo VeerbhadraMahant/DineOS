@@ -365,6 +365,10 @@ export async function makeGameMove(
     throw new DomainError('You are not an active participant in this game.', 403);
   }
 
+  if (game.currentTurnPlayerId && game.currentTurnPlayerId !== me.id) {
+    throw new DomainError('Wait for your turn.', 409);
+  }
+
   let moveOutcome;
   try {
     moveOutcome = applyGameMove({
@@ -390,6 +394,8 @@ export async function makeGameMove(
       p_restaurant_id: dining.restaurantId,
       p_game_id: game.id,
       p_player_id: me.id,
+      // Must come from the row the move was validated against, never a fresh read.
+      p_expected_version: gameRow.state_version,
       p_move_payload: payload,
       p_next_state: moveOutcome.nextState,
       p_next_turn_player_id: moveOutcome.nextTurnPlayerId,

@@ -126,6 +126,7 @@ export function CustomerGamesClient() {
     const json = await res.json();
     if (!res.ok) {
       toast({ title: json.error || 'Invalid move', kind: 'error' });
+      if (res.status === 409) await loadWorkspace();
       return;
     }
     await loadWorkspace();

@@ -224,6 +224,7 @@ describe('Supabase Snake-Case to Camel-Case Mappers', () => {
       invited_table_id: 'tbl-1',
       invited_session_id: 'sess-1',
       state: { board: Array(9).fill(null) },
+      state_version: 0,
       current_turn_player_id: 'gp-1',
       winner_player_id: null,
       expires_at: '2026-01-01T12:00:00.000Z',

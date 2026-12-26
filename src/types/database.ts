@@ -594,6 +594,7 @@ export interface DbGameRow {
   invited_table_id: string | null;
   invited_session_id: string | null;
   state: Record<string, unknown>;
+  state_version: number;
   current_turn_player_id: string | null;
   winner_player_id: string | null;
   expires_at: string;
