@@ -1,7 +1,7 @@
 import 'server-only';
 import Razorpay from 'razorpay';
 import type { ActiveMembershipContext } from '@/lib/auth/session';
-import { requireSupabaseDb, unwrapData, unwrapList, unwrapMaybe, unwrapVoid } from '@/lib/db';
+import { requireSupabaseDb, unwrapData, unwrapList, unwrapMaybe } from '@/lib/db';
 import { DomainError } from '@/lib/errors';
 import { PERMISSIONS, hasPermission } from '@/lib/permissions/rbac';
 import { decryptSecret } from '@/lib/security/crypto';
@@ -502,18 +502,8 @@ export async function verifyAndCaptureRazorpayPayment(
     creds.keySecret
   );
 
+  // A bad client signature says nothing about the payment itself, so its row stays untouched.
   if (!valid) {
-    unwrapVoid(
-      await db
-        .from('payments')
-        .update({
-          status: 'FAILED',
-          failure_reason: 'Invalid Razorpay signature',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', paymentRowRaw.id),
-      'rzpMarkInvalidSignature'
-    );
     throw new DomainError('Payment signature verification failed.', 400);
   }
 
