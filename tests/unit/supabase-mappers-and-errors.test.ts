@@ -10,6 +10,7 @@ import {
   mapRestaurant,
   mapTable,
 } from '@/lib/supabase/mappers';
+import { buildOrder, buildPayment, buildRestaurant, buildTable } from '../fixtures/factories';
 
 describe('Supabase RPC Domain Error Parser', () => {
   it('parses structured RESTRO_ERR messages into typed DomainError with HTTP code', () => {
@@ -32,81 +33,22 @@ describe('Supabase RPC Domain Error Parser', () => {
 
 describe('Supabase Snake-Case to Camel-Case Mappers', () => {
   it('maps restaurant rows while preserving nested JSONB camelCase configuration', () => {
-    const mapped = mapRestaurant({
-      id: '11111111-1111-4111-8111-111111111111',
-      slug: 'spice-bistro',
-      name: 'Spice Bistro',
-      logo_url: null,
-      cover_image_url: null,
-      address: '42 MG Road',
-      phone: '+91 98765 43210',
-      email: 'hello@spicebistro.in',
-      currency: 'INR',
-      timezone: 'Asia/Kolkata',
-      restaurant_type: 'DINE_IN',
-      opening_hours: {
-        mon: '09:00-23:00',
-        tue: '09:00-23:00',
-        wed: '09:00-23:00',
-        thu: '09:00-23:00',
-        fri: '09:00-23:00',
-        sat: '09:00-23:00',
-        sun: '09:00-23:00',
-      },
-      tax_config: { taxRatePercent: 5, serviceChargePercent: 0, gstin: '29ABCDE1234F1Z5' },
-      payment_config: { allowCash: true, allowOnline: true, upiId: 'spice@upi' },
-      ordering_preferences: {
-        autoAcceptOrders: false,
-        allowGuestOrders: true,
-        enableGames: true,
-        autoOutOfStockOnZeroInventory: false,
-        overdueThresholdMinutes: 15,
-      },
-      onboarding_progress: {
-        profileCompleted: true,
-        menuAdded: true,
-        tablesConfigured: true,
-        qrGenerated: true,
-        staffInvited: false,
-        paymentsConfigured: true,
-        inventoryConfigured: true,
-      },
-      order_sequence: 105,
-      is_active: true,
-      created_at: '2026-01-01T00:00:00.000Z',
-      updated_at: '2026-01-01T00:00:00.000Z',
-    });
+    const mapped = mapRestaurant(
+      buildRestaurant({
+        order_sequence: 105,
+        tax_config: { taxRatePercent: 5, serviceChargePercent: 0, gstin: 'TEST-GSTIN' },
+      })
+    );
 
     expect(mapped.orderSequence).toBe(105);
     expect(mapped.isActive).toBe(true);
     expect(mapped.taxConfig.taxRatePercent).toBe(5);
-    expect(mapped.taxConfig.gstin).toBe('29ABCDE1234F1Z5');
+    expect(mapped.taxConfig.gstin).toBe('TEST-GSTIN');
     expect(mapped.paymentConfig.allowOnline).toBe(true);
   });
 
   it('maps order, order item, payment, receipt, table, inventory, and game rows cleanly', () => {
-    const order = mapOrder({
-      id: 'ord-1',
-      restaurant_id: 'rest-1',
-      table_id: 'tbl-1',
-      table_session_id: 'sess-1',
-      customer_id: null,
-      guest_session_id: 'guest-1',
-      order_number: 101,
-      status: 'PLACED',
-      subtotal_paise: 24900,
-      tax_amount_paise: 1245,
-      service_charge_paise: 0,
-      discount_amount_paise: 0,
-      total_amount_paise: 26145,
-      payment_status: 'PENDING',
-      preferred_payment_method: 'UPI',
-      special_instructions: 'Less spicy',
-      inventory_deducted_at: null,
-      inventory_restored_at: null,
-      created_at: '2026-01-01T10:00:00.000Z',
-      updated_at: '2026-01-01T10:00:00.000Z',
-    });
+    const order = mapOrder(buildOrder({ order_number: 101, total_amount_paise: 26145 }));
     expect(order.orderNumber).toBe(101);
     expect(order.totalAmountPaise).toBe(26145);
     expect(order.preferredPaymentMethod).toBe('UPI');
@@ -135,25 +77,7 @@ describe('Supabase Snake-Case to Camel-Case Mappers', () => {
     expect(item.itemNameSnapshot).toBe('Paneer Tikka');
     expect(item.customizationSnapshot[0]?.groupName).toBe('Portion');
 
-    const payment = mapPayment({
-      id: 'pay-1',
-      restaurant_id: 'rest-1',
-      order_id: 'ord-1',
-      split_participant_id: null,
-      amount_paise: 26145,
-      method: 'UPI',
-      status: 'SUCCESS',
-      idempotency_key: 'rzp_ord:order_123',
-      razorpay_order_id: 'order_123',
-      razorpay_payment_id: 'pay_123',
-      razorpay_signature: 'sig_123',
-      confirmed_by: null,
-      confirmed_at: '2026-01-01T10:05:00.000Z',
-      failure_reason: null,
-      refunded_amount_paise: 0,
-      created_at: '2026-01-01T10:00:00.000Z',
-      updated_at: '2026-01-01T10:05:00.000Z',
-    });
+    const payment = mapPayment(buildPayment({ razorpay_order_id: 'order_123', amount_paise: 26145 }));
     expect(payment.razorpayOrderId).toBe('order_123');
     expect(payment.amountPaise).toBe(26145);
 
@@ -187,18 +111,7 @@ describe('Supabase Snake-Case to Camel-Case Mappers', () => {
     expect(receipt.receiptNumber).toBe('RCP-101-ABCD');
     expect(receipt.snapshotData.financials.totalPaise).toBe(26145);
 
-    const table = mapTable({
-      id: 'tbl-1',
-      restaurant_id: 'rest-1',
-      table_number: 'A-1',
-      section: 'Main',
-      capacity: 4,
-      qr_token: 'tok-123',
-      is_active: true,
-      assigned_waiter_id: null,
-      created_at: '2026-01-01T00:00:00.000Z',
-      updated_at: '2026-01-01T00:00:00.000Z',
-    });
+    const table = mapTable(buildTable({ table_number: 'A-1', qr_token: 'tok-123' }));
     expect(table.tableNumber).toBe('A-1');
     expect(table.qrToken).toBe('tok-123');
 

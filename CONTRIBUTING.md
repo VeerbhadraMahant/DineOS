@@ -124,6 +124,7 @@ Keep pull requests focused. Avoid unrelated formatting changes, dependency upgra
 - Treat payment, inventory, order, and table-session mutations as correctness-sensitive. Consider retries, duplicate requests, and concurrent updates.
 - For database changes, include a migration where appropriate and explain rollout or data-backfill requirements.
 - Add or update tests for changed business logic, authorization, and failure cases.
+- Build test records with the shared factories. See [Test fixtures](docs/TEST_FIXTURES.md).
 - Do not add real customer data, credentials, private keys, or production database exports.
 
 ## Pull request checklist
