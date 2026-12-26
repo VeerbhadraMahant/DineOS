@@ -18,7 +18,9 @@ Then:
 npm run test:a11y
 ```
 
-This builds the app and starts it on port 3100, with a small stand-in for Supabase on port 3101. No Supabase project, keys or `.env.local` are needed, and existing values are ignored. Requests to anything outside your machine are blocked.
+This builds the app and starts it on port 3100, with a small stand-in for Supabase on port 3101. No Supabase project, keys or `.env.local` are needed. The Supabase settings in your `.env.local` are ignored, and the test browser cannot reach anything outside your machine.
+
+The build in `.next` then points at the stand-in, so run `npm run build` again before you use `npm start` for anything else.
 
 ## What fails the build
 
@@ -29,7 +31,7 @@ Any violation axe rates **serious** or **critical**. Lower ratings do not fail t
 Files are in `tests/a11y`:
 
 1. Add the API responses the screen needs to `data.ts`. A request without one fails the test. Use invented data only.
-2. In `screens.spec.ts`, open the screen, wait for content that proves it loaded, and call `check(page, 'screen-name')`. Call it again for each state worth checking, such as an open dialog.
+2. In `screens.spec.ts`, open the screen, wait for content that proves it loaded, add its name to `SCREENS` in `policy.ts`, and call `check(page, 'screen-name')`. Call it again for each state worth checking, such as an open dialog.
 
 ## Exceptions
 

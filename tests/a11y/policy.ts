@@ -3,10 +3,16 @@ import type { Result } from 'axe-core';
 /** axe impacts that fail the build. Minor and moderate findings are attached to the report only. */
 const BLOCKING = ['serious', 'critical'];
 
+/** Every screen that screens.spec.ts scans. */
+export const SCREENS = [
+  'customer-menu', 'customer-dish-options', 'customer-cart', 'kitchen-board', 'kitchen-empty', 'staff-floor',
+  'staff-table-details', 'admin-tables', 'admin-new-table', 'admin-menu', 'login',
+] as const;
+
 export interface A11yException {
   /** axe rule id, for example "color-contrast". */
   rule: string;
-  /** The screen name used in screens.spec.ts. */
+  /** One of SCREENS. */
   screen: string;
   /** The exact selector axe reports for the element. */
   target: string;
@@ -20,8 +26,8 @@ export interface A11yException {
 export function invalidExceptions(exceptions: A11yException[]): string[] {
   return exceptions.flatMap((e) => {
     const problems = [];
-    if (!e.rule || !e.screen || !e.target || /[*,]/.test(e.target)) {
-      problems.push('must name one rule, one screen and one element');
+    if (!e.rule || !SCREENS.some((s) => s === e.screen) || !e.target || /[*,]/.test(e.target)) {
+      problems.push('must name one rule, one scanned screen and one element');
     }
     if (e.reason.trim().length < 20) problems.push('needs a real reason');
     if (!/^https:\/\/github\.com\/[^/]+\/[^/]+\/issues\/\d+$/.test(e.issue)) problems.push('needs an issue link');

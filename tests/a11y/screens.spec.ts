@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 import { api, NOW } from './data';
 import { exceptions } from './exceptions';
-import { screenFailures } from './policy';
+import { screenFailures, SCREENS } from './policy';
 
 const MOBILE = { width: 390, height: 844 };
 let unmocked: string[];
@@ -41,7 +41,7 @@ async function scan(page: Page) {
   return violations;
 }
 
-async function check(page: Page, screen: string) {
+async function check(page: Page, screen: (typeof SCREENS)[number]) {
   const violations = await scan(page);
   await test.info().attach(`${screen}.json`, {
     body: JSON.stringify(violations, null, 2),
@@ -67,7 +67,7 @@ test.describe('customer', () => {
 
     await page.getByRole('button', { name: 'Add to cart' }).first().click();
     await page.getByRole('navigation', { name: 'Mobile dining navigation' }).getByRole('link', { name: 'Cart' }).click();
-    await expect(page.getByText('Test Biryani')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Bill summary' })).toBeVisible();
     await check(page, 'customer-cart');
   });
 });

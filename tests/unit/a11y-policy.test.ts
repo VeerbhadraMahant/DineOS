@@ -58,7 +58,7 @@ describe('exceptions', () => {
     ['no issue link', { issue: 'TODO' }],
     ['a wildcard target', { target: '*' }],
     ['several targets', { target: '#a, #b' }],
-    ['no screen', { screen: '' }],
+    ['a screen that is not scanned', { screen: 'admin-menus' }],
   ])('are rejected with %s', (_name, change) => {
     expect(invalidExceptions([exception])).toEqual([]);
     expect(invalidExceptions([{ ...exception, ...change }])).toHaveLength(1);
